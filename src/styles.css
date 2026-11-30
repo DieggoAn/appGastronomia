@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     --accent: #a31f1f;
     --accent-strong: #8a1919;
     --accent-soft: #f7eded;
@@ -3422,3 +3422,6 @@ body.arrastrando-filas #tablaConsolidadaBody {
 .toast-exito { background: #2e7d32; }
 .toast-error { background: var(--accent, #a31f1f); }
 .toast-info { background: var(--text-muted, #6b6b6b); }
+/* --- Modal de actualizaci�n (est�tico, no se cierra al clic fuera) --- */
+.actualizacion-overlay { z-index: 9999 !important; }
+.actualizacion-modal { max-width: 420px; }

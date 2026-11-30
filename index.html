@@ -239,5 +239,21 @@
 
     <!-- Contenedor de toasts (notificaciones no bloqueantes) -->
     <div id="toast-container"></div>
+
+    <!-- Modal de actualización (oculto por defecto) -->
+    <div id="modalActualizacion" class="colors-modal-overlay actualizacion-overlay" style="display: none; z-index: 9999;">
+        <div class="colors-modal settings-modal actualizacion-modal" role="dialog" aria-modal="true" aria-labelledby="actualizacionTitulo">
+            <div class="colors-modal-header">
+                <div class="colors-modal-title" id="actualizacionTitulo">Actualización disponible</div>
+            </div>
+            <div class="settings-body">
+                <p class="settings-note" id="actualizacionMensaje">Se ha descargado una nueva versión. ¿Deseas reiniciar la aplicación ahora para aplicarla?</p>
+            </div>
+            <div class="settings-actions">
+                <button type="button" class="settings-cancel" id="btnCancelarActualizacion">Cancelar</button>
+                <button type="button" class="settings-save" id="btnReiniciarActualizacion">Reiniciar ahora</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
