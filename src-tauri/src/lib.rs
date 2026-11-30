@@ -31,6 +31,10 @@ pub fn run() {
             // Aseguramos que la ventana principal arranque maximizada
             if let Some(ventana) = app.get_webview_window("main") {
                 let _ = ventana.maximize();
+                // Icono de la ventana (y de la barra de tareas en dev).
+                if let Ok(icono) = tauri::image::Image::from_bytes(include_bytes!("../icons/icon.ico")) {
+                    let _ = ventana.set_icon(icono);
+                }
             }
             Ok(())
         })

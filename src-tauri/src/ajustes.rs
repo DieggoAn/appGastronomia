@@ -20,6 +20,12 @@ pub struct AjustesProcesamiento {
     /// Espera (ms) antes de procesar automáticamente las hojas marcadas.
     pub delay_autoprocesado_ms: u64,
 
+    // --- Automatizaciones opcionales ---
+    /// Recalcula los totales con los grupos vinculados a cada hoja tras procesar.
+    pub auto_calcular_vinculados: bool,
+    /// Ajusta las proporciones de las secciones al crearlas, editarlas o importarlas.
+    pub auto_calcular_proporciones: bool,
+
     // --- Interfaz ---
     /// Tema visual de la app: "claro" u "oscuro".
     pub tema: String,
@@ -51,6 +57,8 @@ impl Default for AjustesProcesamiento {
     fn default() -> Self {
         Self {
             delay_autoprocesado_ms: 500,
+            auto_calcular_vinculados: true,
+            auto_calcular_proporciones: true,
             tema: "claro".to_string(),
             formato_numeros: "punto".to_string(),
             incluir_colores_exportacion: true,
@@ -434,6 +442,8 @@ mod tests {
         let ajustes = AjustesProcesamiento::default();
 
         assert_eq!(ajustes.delay_autoprocesado_ms, 500);
+        assert!(ajustes.auto_calcular_vinculados);
+        assert!(ajustes.auto_calcular_proporciones);
         assert_eq!(ajustes.tema, "claro");
         assert_eq!(ajustes.formato_numeros, "punto");
         assert!(ajustes.incluir_colores_exportacion);
@@ -504,6 +514,8 @@ mod tests {
         let ajustes = serde_json::to_value(AjustesProcesamiento::default())
             .expect("los ajustes deben serializar");
         assert_eq!(ajustes["delayAutoprocesadoMs"], serde_json::json!(500));
+        assert!(ajustes.get("autoCalcularVinculados").is_some());
+        assert!(ajustes.get("autoCalcularProporciones").is_some());
         assert!(ajustes.get("tema").is_some());
         assert!(ajustes.get("formatoNumeros").is_some());
         assert!(ajustes.get("incluirColoresExportacion").is_some());
@@ -545,13 +557,18 @@ mod tests {
             "formatoNumeros": "coma",
             "incluirColoresExportacion": false,
             "columnasExportacion": ["ingrediente", "total"],
-            "ingredientesNoEncontrados": "similitud"
+            "ingredientesNoEncontrados": "similitud",
+            "autoCalcularVinculados": false,
+            "autoCalcularProporciones": false
         });
 
         let ajustes: AjustesProcesamiento =
             serde_json::from_value(valor).expect("el JSON debe ser válido");
 
         assert_eq!(ajustes.tema, "oscuro");
+        // Los valores guardados mandan aunque no coincidan con el default.
+        assert!(!ajustes.auto_calcular_vinculados);
+        assert!(!ajustes.auto_calcular_proporciones);
         assert_eq!(ajustes.formato_numeros, "coma");
         assert!(!ajustes.incluir_colores_exportacion);
         assert_eq!(ajustes.columnas_exportacion, vec!["ingrediente", "total"]);
