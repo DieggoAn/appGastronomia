@@ -1,21 +1,17 @@
-# 🍳 Consolidador de Ingredientes (v1.0)
+# 🍳 Consolidador de Ingredientes (v1.1)
 
 Aplicación de escritorio diseñada para cargar múltiples archivos Excel con recetas o fichas técnicas, consolidar sus ingredientes, cruzarlos automáticamente con un **Diccionario Maestro** (de hasta 26.500 filas), calcular proporciones por grupos/secciones y exportar reportes profesionales en **Excel** o **PDF**.
-
----
 
 ## 💻 Requisitos e Instalación
 
 * **Sistema Operativo:** Windows 10 o superior (64 bits).
 * **Espacio en disco:** Mínimo 50 MB libres.
-* **Conexión a internet:** Opcional (solo requerida para el sistema de actualizaciones automáticas).
+* **Conexión a internet:** Opcional (solo requerida para buscar e instalar actualizaciones desde la aplicación).
 
 ### Pasos de instalación:
 1. Dirígete a la sección de [Releases en GitHub](https://github.com/DieggoAn/appGastronomia/releases).
 2. Descarga el instalador de la última versión (ej. `Consolidador de Ingredientes_1.0.0_x64-setup.exe`).
 3. Ejecuta el archivo y sigue los pasos del asistente en pantalla.
-
----
 
 ## 🚀 Flujo de Trabajo Recomendado
 
@@ -25,14 +21,12 @@ Aplicación de escritorio diseñada para cargar múltiples archivos Excel con re
 4. **Vincular y Calcular Proporciones:** Crea grupos/secciones en el panel derecho, vincula las hojas correspondientes mediante el botón **Vincular** y ejecuta **Calcular** o **Calcular vinculados**.
 5. **Revisar y Exportar:** Edita cantidades manualmente, clasifica filas por colores y exporta el resultado final a **Excel** o **PDF**.
 
----
-
 ## 🧩 Estructura de la Interfaz
 
 ### 1. Panel Izquierdo: Gestión de Archivos y Diccionario
 * **Lista de Archivos (Acordeón):** Muestra los libros cargados y permite seleccionar hojas individuales para procesar. Con clic derecho puedes vincular o quitar archivos de la lista.
 * **Diccionario:** Cruza automáticamente los ingredientes procesados con el archivo maestro para asignarles código y observaciones.
-* **Controles:** 
+* **Controles:**
   * `Procesar` / `Auto`: Ejecuta la consolidación manual o automática.
   * `Limpiar`: Desmarca todas las hojas y detiene procesos activos.
 
@@ -53,21 +47,19 @@ Aplicación de escritorio diseñada para cargar múltiples archivos Excel con re
 * Permite asociar cada hoja de Excel a uno o varios grupos guardados.
 * **Auto-vincular:** Utiliza un algoritmo de similitud de texto (Levenshtein, ajustable entre 50% y 100%) para emparejar hojas y grupos con nombres similares automáticamente.
 
----
-
-## ⚙️ Ajustes y Exportación
+## ⚙️ Ajustes, Exportación y Actualizaciones
 
 * **Ajustes (`General`, `Mapeo de Insumos`, `Exportación`):** Personaliza el tema (claro/oscuro), formato numérico, sinónimos de columnas para adaptar distintos formatos de Excel, equivalencias de unidades y preferencias de reporte.
 * **Exportación (`Excel` / `PDF`):** Exporta únicamente las filas visibles y columnas activas, conservando las ediciones manuales, agrupaciones y colores asignados.
-* **Auto-Update:** La aplicación verifica automáticamente si existen nuevas versiones en GitHub al iniciar y permite instalarlas en segundo plano.
-
----
+* **Sistema de Actualizaciones:** Para actualizar la aplicación, abre el menú **Ajustes**, navega hasta el final y pulsa el botón **"Buscar Actualización"**. Si existe una nueva versión disponible, el sistema te preguntará si deseas instalarla y reiniciará la app automáticamente tras aceptarla (si ya tienes la última versión o no hay conexión, mostrará *"La aplicación está actualizada"*).
 
 ## ❓ Preguntas Frecuentes (FAQ)
 
-* **¿Se guardan mis datos si cierro la aplicación?**  
+* **¿Se guardan mis datos si cierro la aplicación?**
   Los grupos, secciones, vinculaciones y ajustes se guardan automáticamente entre sesiones. Las selecciones de hojas deben marcarse nuevamente al abrir.
-* **¿Por qué un ingrediente no cruza con el Diccionario?**  
-  Verifica que el diccionario esté cargado y revisa la pestaña *Ajustes > Mapeo de Insumos* para añadir sinónimos o ajustar las reglas de reconocimiento.
-* **¿Puedo exportar solo una parte de los ingredientes?**  
+* **¿Por qué un ingrediente no cruza con el Diccionario?**
+  Verifica que el diccionario esté cargado y revisa la pestaña *Ajustes > Mapeo de insumos* para añadir sinónimos o ajustar las reglas de reconocimiento.
+* **¿Puedo exportar solo una parte de la tabla?**
   Sí. Pinta las filas que necesitas, usa **Filtrar por color** en la barra superior y luego exporta a Excel o PDF; solo se incluirán las filas visibles.
+* **¿Cómo actualizo la aplicación?**
+  Ve a **Ajustes** (al final del menú) y haz clic en **Buscar Actualización** para verificar, descargar e instalar la versión más reciente directamente desde la app.
