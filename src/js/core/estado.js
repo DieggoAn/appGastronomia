@@ -70,6 +70,11 @@ export const estadoApp = {
     estadoArrastreFilas: null,
     frameAutoScrollFilas: null,
 
+    // Búsqueda en la tabla consolidada
+    terminoBusqueda: '',
+    modoAislado: false,
+    filtroColorActivo: false,
+
     // Configuración cargada desde Rust
     ajustesProcesamiento: crearAjustesPorDefecto(),
     mapeoInsumos: crearMapeoPorDefecto(),

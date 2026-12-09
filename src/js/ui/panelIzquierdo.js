@@ -794,6 +794,9 @@ export function initPanelIzquierdo() {
             desmarcarHojaDebounced.cancelar();
             actualizarBotonEliminarSeleccionados();
             actualizarIndicadorHojasSeleccionadas();
+
+            // La limpieza general también descarta la búsqueda activa de la tabla.
+            window.limpiarBusquedaTabla?.();
         });
     }
 

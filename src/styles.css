@@ -3422,6 +3422,185 @@ body.arrastrando-filas #tablaConsolidadaBody {
 .toast-exito { background: #2e7d32; }
 .toast-error { background: var(--accent, #a31f1f); }
 .toast-info { background: var(--text-muted, #6b6b6b); }
-/* --- Modal de actualizaci�n (est�tico, no se cierra al clic fuera) --- */
+/* --- Modal de actualización (estático, no se cierra al clic fuera) --- */
 .actualizacion-overlay { z-index: 9999 !important; }
-.actualizacion-modal { max-width: 420px; }
+
+/* Modal compacto y autocontenido: ancho acotado, relleno simétrico y acciones
+   alineadas a la derecha. Se sobreescribe solo dentro de este modal para no
+   alterar el resto de modales que comparten las clases .settings-*. */
+.actualizacion-modal {
+    width: min(430px, 100%);
+    max-width: 430px;
+}
+
+.actualizacion-modal .colors-modal-header {
+    padding: 14px 20px;
+}
+
+.actualizacion-modal .colors-modal-title {
+    font-size: 12.5px;
+    letter-spacing: 0.2px;
+}
+
+.actualizacion-modal .settings-body {
+    flex: 0 0 auto;
+    padding: 18px 20px 4px;
+    overflow: visible;
+}
+
+/* El mensaje va como texto plano, alineado a la izquierda: se quita la caja
+   para aligerar el modal y facilitar la lectura. */
+.actualizacion-modal .settings-note {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.55;
+    text-align: left;
+}
+
+.actualizacion-modal .settings-actions {
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px 18px;
+}
+
+.actualizacion-modal .settings-cancel,
+.actualizacion-modal .settings-save {
+    flex: 0 0 auto;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.2;
+}
+
+@media (max-width: 520px) {
+    .actualizacion-overlay { padding: 16px; }
+}
+
+/* --- BÚSQUEDA EN LA TABLA CONSOLIDADA --- */
+
+/* La barra superior puede ocupar dos líneas en ventanas angostas: título y
+   contadores a la izquierda, buscador y filtros alineados a la derecha. */
+.table-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+/* Grupo derecho de la barra superior: búsqueda + acciones de filtro. */
+.table-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.table-search-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Caja del buscador: mismo lenguaje visual que los inputs del panel. */
+.table-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    min-width: 0;
+    width: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.table-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.table-search .icon {
+    width: 13px;
+    height: 13px;
+    color: var(--text-faint);
+    flex-shrink: 0;
+}
+
+.table-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text);
+    padding: 2px 0;
+}
+
+.table-search-input::placeholder {
+    color: var(--text-faint);
+    font-weight: 400;
+}
+
+.table-search-clear {
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px;
+    cursor: pointer;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.table-search-clear:hover {
+    color: var(--accent);
+    background: var(--hover);
+}
+
+.busqueda-contador {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    white-space: nowrap;
+}
+
+.busqueda-contador[hidden] { display: none; }
+
+/* Botón secundario "Mostrar solo coincidencias". */
+.btn-toolbar-secundario {
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.btn-toolbar-secundario[hidden] { display: none; }
+
+/* Resaltado de coincidencias: fondo amarillo semitransparente sobre el color
+   de fila del usuario (no lo tapa) + barra ámbar a la izquierda. La barra es
+   ámbar (no el rojo de acento) para no confundirse con la selección de fila. */
+#tablaConsolidadaBody tr.fila-coincide-busqueda td {
+    background-color: rgba(250, 204, 21, 0.18);
+}
+
+#tablaConsolidadaBody tr.fila-coincide-busqueda td:first-child {
+    box-shadow: inset 3px 0 0 #d97706;
+}
+
+@media (max-width: 1400px) {
+    .table-search { width: 170px; }
+}
+
+@media (max-width: 1100px) {
+    .table-search { width: 140px; }
+    .busqueda-contador { display: none; }
+}

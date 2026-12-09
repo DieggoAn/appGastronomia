@@ -26,6 +26,17 @@ export function debounce(fn, delay) {
     return diferida;
 }
 
+// Normaliza un texto para buscarlo: sin tildes, en minúsculas y con los
+// espacios colapsados. Así "azucar" encuentra "Azúcar" y "AZUCAR".
+export function normalizarBusqueda(texto) {
+    return String(texto ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export function claveNombreGrupo(nombre) {
     return String(nombre ?? '').trim().toLowerCase();
 }

@@ -63,6 +63,7 @@ import {
     fusionarSecciones,
     grupoTieneFactorCalculo,
     listaSinonimos,
+    normalizarBusqueda,
     normalizarTextoSimilitud,
     normalizarUnidadMedida,
     opcionPermitida,
@@ -554,7 +555,7 @@ function abrirResumenColores() {
 
 
 
-function actualizarAvisoFiltroVacio(tbody, hayFiltro, visibles) {
+function actualizarAvisoFiltroVacio(tbody, hayFiltro, visibles, mensaje) {
     tbody.querySelectorAll('tr.fila-vacia-filtro').forEach(fila => fila.remove());
 
     if (!hayFiltro || visibles > 0) return;
@@ -565,7 +566,7 @@ function actualizarAvisoFiltroVacio(tbody, hayFiltro, visibles) {
     const td = document.createElement('td');
     td.colSpan = 6;
     td.className = 'fila-vacia-filtro-celda';
-    td.textContent = 'Ninguna fila coincide con los colores seleccionados.';
+    td.textContent = mensaje || 'Ninguna fila coincide con los colores seleccionados.';
 
     tr.appendChild(td);
     tbody.appendChild(tr);
@@ -2410,6 +2411,7 @@ function pintarTablaConsolidada(datos) {
     asegurarColoresCargados(tbody, datos);
 
     reaplicarSeleccionFilas();
+    aplicarFiltrosVisibilidad();
 }
 
 
@@ -2461,6 +2463,7 @@ function pintarTablaConsolidadaConTotal(datos) {
     asegurarColoresCargados(tbody, datos);
 
     reaplicarSeleccionFilas();
+    aplicarFiltrosVisibilidad();
 }
 
 
@@ -2525,28 +2528,252 @@ function quitarFiltroColor() {
 
 
 
-function reaplicarFiltroColor() {
+// --- BÚSQUEDA EN LA TABLA CONSOLIDADA ---
+// La búsqueda resalta coincidencias en vivo y, de forma opcional, aísla las
+// filas que coinciden. Convive con el filtro por color: una fila se ve solo si
+// pasa ambos filtros.
+
+const RETRASO_BUSQUEDA_MS = 150;
+
+// Instancia de debounce creada en `initTablaResultados` (el input ya existe).
+let busquedaDebounced = null;
+
+function textoCodigoFila(fila) {
+    const celda = fila.children[1];
+    if (!celda) return '';
+
+    // El código puede estar en un <select> del diccionario o en un input manual.
+    const control = celda.querySelector('select, input');
+    return control ? (control.value || '') : (celda.textContent || '');
+}
+
+function filaCoincideBusqueda(fila, terminoNormalizado) {
+    if (!terminoNormalizado) return true;
+
+    const nombre = normalizarBusqueda(fila.children[0]?.textContent || '');
+    if (nombre.includes(terminoNormalizado)) return true;
+
+    return normalizarBusqueda(textoCodigoFila(fila)).includes(terminoNormalizado);
+}
+
+function filaPasaFiltroColor(fila) {
+    if (estadoApp.coloresFiltroActivos.size === 0) return true;
+
+    const colorId = estadoApp.coloresIngredientes.get(fila.dataset.idFila) || null;
+    return colorId
+        ? estadoApp.coloresFiltroActivos.has(colorId)
+        : estadoApp.coloresFiltroActivos.has(window.FILTRO_SIN_COLOR);
+}
+
+function desplazarAPrimeraCoincidencia(fila) {
+    const contenedor = buscarContenedorDesplazable(fila);
+    if (!contenedor) return;
+
+    const rectFila = fila.getBoundingClientRect();
+    const rectContenedor = contenedor.getBoundingClientRect();
+
+    // Solo se mueve si la fila quedó fuera de la zona visible.
+    if (rectFila.top >= rectContenedor.top && rectFila.bottom <= rectContenedor.bottom) return;
+
+    contenedor.scrollTop += (rectFila.top - rectContenedor.top)
+        - (rectContenedor.height / 2)
+        + (rectFila.height / 2);
+}
+
+// Limpieza explícita del resaltado de búsqueda en el DOM. Al vaciar el término
+// se recorre la tabla y se quita la clase de todas las filas (no solo de las
+// que ya no coinciden) para que no queden restos visuales del estado anterior.
+function limpiarResaltadoBusqueda(tbody = document.getElementById('tablaConsolidadaBody')) {
+    if (!tbody) return;
+
+    tbody.querySelectorAll('tr.fila-coincide-busqueda').forEach(fila => {
+        fila.classList.remove('fila-coincide-busqueda');
+    });
+}
+
+function actualizarEstadoBusqueda(termino, coincidencias) {
+    const contador = document.getElementById('busquedaContador');
+    const boton = document.getElementById('btnAislarBusqueda');
+    const etiquetaBoton = document.getElementById('aislarBusquedaLabel');
+    const limpiar = document.getElementById('btnLimpiarBusqueda');
+
+    if (limpiar) limpiar.hidden = !termino;
+
+    if (contador) {
+        if (!termino) {
+            contador.hidden = true;
+            contador.textContent = '';
+        } else {
+            contador.hidden = false;
+            contador.textContent = coincidencias === 0
+                ? 'Sin coincidencias'
+                : `${coincidencias} ${coincidencias === 1 ? 'coincidencia' : 'coincidencias'}`;
+        }
+    }
+
+    if (boton) {
+        // Solo se ofrece aislar cuando hay algo que aislar.
+        const mostrar = Boolean(termino) && coincidencias > 0;
+        const textoBoton = estadoApp.modoAislado ? 'Mostrar todas' : 'Mostrar solo coincidencias';
+
+        boton.hidden = !mostrar;
+        boton.classList.toggle('is-active', estadoApp.modoAislado && mostrar);
+        boton.setAttribute('aria-pressed', String(estadoApp.modoAislado && mostrar));
+        boton.title = textoBoton;
+        boton.setAttribute('aria-label', textoBoton);
+
+        if (etiquetaBoton) etiquetaBoton.textContent = textoBoton;
+    }
+}
+
+// Punto único de verdad de la visibilidad de filas: aplica el filtro por color,
+// el resaltado de búsqueda y el aislamiento de coincidencias.
+function aplicarFiltrosVisibilidad({ desplazar = false } = {}) {
     const tbody = document.getElementById('tablaConsolidadaBody');
     if (!tbody) return;
 
-    const hayFiltro = estadoApp.coloresFiltroActivos.size > 0;
+    const termino = normalizarBusqueda(estadoApp.terminoBusqueda);
+    estadoApp.filtroColorActivo = estadoApp.coloresFiltroActivos.size > 0;
+    const hayFiltroColor = estadoApp.filtroColorActivo;
+
+    // Sin término no debe quedar ningún resaltado de búsqueda: se limpia
+    // explícitamente antes de recalcular la visibilidad de las filas.
+    if (!termino) limpiarResaltadoBusqueda(tbody);
+
     let visibles = 0;
+    let coincidencias = 0;
+    let primeraCoincidencia = null;
 
     tbody.querySelectorAll('tr[data-id-fila]').forEach(fila => {
-        const colorId = estadoApp.coloresIngredientes.get(fila.dataset.idFila) || null;
+        // Cascada: primero el color, luego la búsqueda sobre lo que ya pasó.
+        const pasaColor = filaPasaFiltroColor(fila);
+        const coincide = pasaColor && filaCoincideBusqueda(fila, termino);
 
-        // Sin selección: todo visible. Con selección: el color de la fila debe
-        // estar entre los elegidos, o estar sin pintar y "Sin color" marcado.
-        const coincide = !hayFiltro
-            || (colorId
-                ? estadoApp.coloresFiltroActivos.has(colorId)
-                : estadoApp.coloresFiltroActivos.has(window.FILTRO_SIN_COLOR));
+        fila.classList.toggle('fila-coincide-busqueda', Boolean(termino) && coincide);
 
-        fila.hidden = !coincide;
-        if (coincide) visibles++;
+        if (coincide) {
+            coincidencias++;
+            if (!primeraCoincidencia) primeraCoincidencia = fila;
+        }
+
+        const visible = estadoApp.modoAislado ? coincide : pasaColor;
+
+        fila.hidden = !visible;
+        if (visible) visibles++;
     });
 
-    actualizarAvisoFiltroVacio(tbody, hayFiltro, visibles);
+    const hayFiltroEfectivo = hayFiltroColor
+        || (estadoApp.modoAislado && Boolean(termino));
+
+    let mensajeVacio = 'Ninguna fila coincide con los colores seleccionados.';
+    if (hayFiltroColor && estadoApp.modoAislado && termino) {
+        mensajeVacio = 'Ninguna fila coincide con los filtros activos.';
+    } else if (estadoApp.modoAislado && termino) {
+        mensajeVacio = 'Ninguna fila coincide con la búsqueda.';
+    }
+
+    actualizarAvisoFiltroVacio(tbody, hayFiltroEfectivo, visibles, mensajeVacio);
+    actualizarEstadoBusqueda(termino, coincidencias);
+
+    if (desplazar && primeraCoincidencia) {
+        desplazarAPrimeraCoincidencia(primeraCoincidencia);
+    }
+}
+
+function contarCoincidenciasBusqueda() {
+    const tbody = document.getElementById('tablaConsolidadaBody');
+    const termino = normalizarBusqueda(estadoApp.terminoBusqueda);
+    if (!tbody || !termino) return 0;
+
+    let total = 0;
+    tbody.querySelectorAll('tr[data-id-fila]').forEach(fila => {
+        if (filaPasaFiltroColor(fila) && filaCoincideBusqueda(fila, termino)) total++;
+    });
+    return total;
+}
+
+function aplicarBusquedaTabla({ desplazar = true } = {}) {
+    aplicarFiltrosVisibilidad({ desplazar });
+}
+
+function alternarAislamientoBusqueda() {
+    if (!normalizarBusqueda(estadoApp.terminoBusqueda)) return;
+    if (contarCoincidenciasBusqueda() === 0) return;
+
+    estadoApp.modoAislado = !estadoApp.modoAislado;
+    aplicarFiltrosVisibilidad();
+}
+
+function limpiarBusquedaTabla({ mantenerFoco = false } = {}) {
+    estadoApp.terminoBusqueda = '';
+    estadoApp.modoAislado = false;
+
+    const input = document.getElementById('busquedaTabla');
+    if (input && input.value !== '') input.value = '';
+
+    if (busquedaDebounced) busquedaDebounced.cancelar();
+
+    // Limpieza inmediata del DOM: no se espera al debounce ni al re-render.
+    limpiarResaltadoBusqueda();
+
+    aplicarFiltrosVisibilidad();
+
+    if (mantenerFoco && input) input.focus();
+}
+
+function inicializarBusquedaTabla() {
+    const input = document.getElementById('busquedaTabla');
+    if (!input) return;
+
+    busquedaDebounced = debounce(() => {
+        estadoApp.terminoBusqueda = input.value;
+        if (!normalizarBusqueda(input.value)) estadoApp.modoAislado = false;
+        aplicarBusquedaTabla({ desplazar: true });
+    }, RETRASO_BUSQUEDA_MS);
+
+    input.addEventListener('input', () => {
+        const limpiar = document.getElementById('btnLimpiarBusqueda');
+        if (limpiar) limpiar.hidden = input.value.trim() === '';
+
+        busquedaDebounced();
+    });
+
+    input.addEventListener('keydown', evento => {
+        if (evento.key === 'Escape') {
+            evento.preventDefault();
+            limpiarBusquedaTabla({ mantenerFoco: true });
+            return;
+        }
+
+        if (evento.key === 'Enter') {
+            evento.preventDefault();
+            // Enter aplica lo escrito sin esperar al debounce y alterna el aislamiento.
+            busquedaDebounced.cancelar();
+            estadoApp.terminoBusqueda = input.value;
+
+            if (normalizarBusqueda(input.value) && contarCoincidenciasBusqueda() > 0) {
+                estadoApp.modoAislado = !estadoApp.modoAislado;
+            }
+
+            aplicarFiltrosVisibilidad({ desplazar: true });
+        }
+    });
+
+    const btnAislar = document.getElementById('btnAislarBusqueda');
+    if (btnAislar) {
+        btnAislar.addEventListener('click', alternarAislamientoBusqueda);
+    }
+
+    const btnLimpiar = document.getElementById('btnLimpiarBusqueda');
+    if (btnLimpiar) {
+        btnLimpiar.addEventListener('click', () => {
+            limpiarBusquedaTabla({ mantenerFoco: true });
+        });
+    }
+}
+
+function reaplicarFiltroColor() {
+    aplicarFiltrosVisibilidad();
 }
 
 
@@ -2732,6 +2959,8 @@ export function initTablaResultados() {
     if (tablaConsolidadaBody) {
         inicializarSeleccionFilas(tablaConsolidadaBody);
     }
+
+    inicializarBusquedaTabla();
 }
 
 export {
@@ -2746,9 +2975,12 @@ export {
     actualizarTotalTrasCambioCantidad,
     actualizarTotalesCalculados,
     agruparEntero,
+    alternarAislamientoBusqueda,
     alternarColorFiltro,
+    aplicarBusquedaTabla,
     aplicarCantidadManual,
     aplicarColoresGuardados,
+    aplicarFiltrosVisibilidad,
     aplicarRangoSeleccionFilas,
     aplicarTotalManual,
     asegurarColoresCargados,
@@ -2789,8 +3021,10 @@ export {
     formatearNumeroTabla,
     formatoNumerosActivo,
     incluirColoresExportacion,
+    inicializarBusquedaTabla,
     inicializarSeleccionFilas,
     ingredientePorIdFila,
+    limpiarBusquedaTabla,
     limpiarCodigosTabla,
     limpiarColoresHuerfanos,
     limpiarSeleccionFilas,
@@ -2842,9 +3076,12 @@ Object.assign(window, {
     actualizarTotalTrasCambioCantidad,
     actualizarTotalesCalculados,
     agruparEntero,
+    alternarAislamientoBusqueda,
     alternarColorFiltro,
+    aplicarBusquedaTabla,
     aplicarCantidadManual,
     aplicarColoresGuardados,
+    aplicarFiltrosVisibilidad,
     aplicarRangoSeleccionFilas,
     aplicarTotalManual,
     asegurarColoresCargados,
@@ -2887,8 +3124,10 @@ Object.assign(window, {
     formatoNumerosActivo,
     incluirColoresExportacion,
     ingredientePorIdFila,
+    inicializarBusquedaTabla,
     inicializarSeleccionFilas,
     initTablaResultados,
+    limpiarBusquedaTabla,
     limpiarCodigosTabla,
     limpiarColoresHuerfanos,
     limpiarSeleccionFilas,
