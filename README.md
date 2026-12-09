@@ -1,72 +1,65 @@
-# 🍳 Planificador Gastronómico - Guía de Instalación y Ejecución
+# 🍳 Consolidador de Ingredientes (v1.1)
 
-¡Hola, equipo! Esta es la guía rápida para configurar el entorno de desarrollo y ejecutar la aplicación de escritorio del **Planificador Gastronómico** en sus computadoras.
+Aplicación de escritorio diseñada para cargar múltiples archivos Excel con recetas o fichas técnicas, consolidar sus ingredientes, cruzarlos automáticamente con un **Diccionario Maestro** (de hasta 26.500 filas), calcular proporciones por grupos/secciones y exportar reportes profesionales en **Excel** o **PDF**.
 
----
+## 💻 Requisitos e Instalación
 
-## 🛠️ 1. Requisitos Previos y Dependencias de Entorno
+* **Sistema Operativo:** Windows 10 o superior (64 bits).
+* **Espacio en disco:** Mínimo 50 MB libres.
+* **Conexión a internet:** Opcional (solo requerida para buscar e instalar actualizaciones desde la aplicación).
 
-Antes de comenzar, asegúrense de tener instalado el software base en su sistema operativo:
+### Pasos de instalación:
+1. Dirígete a la sección de [Releases en GitHub](https://github.com/DieggoAn/appGastronomia/releases).
+2. Descarga el instalador de la última versión (ej. `Consolidador de Ingredientes_1.0.0_x64-setup.exe`).
+3. Ejecuta el archivo y sigue los pasos del asistente en pantalla.
 
-1. **Node.js**:
-   * Descargar e instalar la versión **LTS** desde [nodejs.org](https://nodejs.org/).
-   * Al instalarlo, se incluirá automáticamente **npm**.
-2. **Rust**:
-   * Descargar e instalar desde [rustup.rs](https://rustup.rs/).
-   * *Nota para Windows:* Asegúrense de tener instaladas las **C++ Build Tools** a través del *Visual Studio Installer* (marcar la opción *"Desarrollo para el escritorio con C++"*).
+## 🚀 Flujo de Trabajo Recomendado
 
----
+1. **Cargar insumos:** Haz clic en `+ Agregar Excel` en el panel izquierdo para subir tus archivos (`.xlsx` / `.xlsm`).
+2. **Cargar Diccionario Maestro:** Despliega la sección `DICCIONARIO` y sube el archivo maestro con los códigos oficiales de los insumos.
+3. **Seleccionar y Procesar:** Despliega los acordeones de cada archivo, marca las casillas (checkboxes) de las hojas que deseas analizar y pulsa **Procesar** (o activa el modo **Auto** para recalcular en tiempo real).
+4. **Vincular y Calcular Proporciones:** Crea grupos/secciones en el panel derecho, vincula las hojas correspondientes mediante el botón **Vincular** y ejecuta **Calcular** o **Calcular vinculados**.
+5. **Revisar y Exportar:** Edita cantidades manualmente, clasifica filas por colores y exporta el resultado final a **Excel** o **PDF**.
 
-## 🚀 2. Pasos para Configurar y Ejecutar el Proyecto
+## 🧩 Estructura de la Interfaz
 
-### Paso 1: Clonar / Abrir la carpeta del proyecto
-Abran **Visual Studio Code** y seleccionen la carpeta raíz de la aplicación (`File > Open Folder...`).
+### 1. Panel Izquierdo: Gestión de Archivos y Diccionario
+* **Lista de Archivos (Acordeón):** Muestra los libros cargados y permite seleccionar hojas individuales para procesar. Con clic derecho puedes vincular o quitar archivos de la lista.
+* **Diccionario:** Cruza automáticamente los ingredientes procesados con el archivo maestro para asignarles código y observaciones.
+* **Controles:**
+  * `Procesar` / `Auto`: Ejecuta la consolidación manual o automática.
+  * `Limpiar`: Desmarca todas las hojas y detiene procesos activos.
 
-### Paso 2: Solución al error de scripts en Windows (PowerShell)
-Si al ejecutar comandos de `npm` en la terminal de VS Code en Windows les aparece un error de permisos o políticas de ejecución (*UnauthorizedAccess / PSSecurityException*), sigan una de estas opciones:
+### 2. Panel Central: Tabla de Resultados
+* **Vista Consolidada:** Muestra *Ingrediente, Código, Unidad, Cantidad, Cantidad Total y Comentarios*.
+* **Edición Directa:** Permite modificar cantidades y comentarios en las celdas (soporta copiar/pegar desde Excel con `Ctrl+V`).
+* **Selección y Clasificación Visual:** Arrastra el ratón (*drag-to-select*) para seleccionar bloques de filas y usa el **clic derecho** para asignarles colores.
+* **Filtro por Color:** Filtra la vista para enfocarte en categorías específicas (las exportaciones respetan este filtro).
 
-* **Opción A (Recomendada):** Abran PowerShell como Administrador en Windows y ejecuten:
-  ```powershell
-  Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-  ```
-* **Opción B:** En VS Code, cambien la terminal por defecto a **Command Prompt (CMD)** presionando `Ctrl + Shift + P` -> `Terminal: Select Default Profile` -> `Command Prompt`.
+### 3. Panel Derecho: Grupos y Secciones
+* **Gestión de Grupos:** Divide la producción en bloques lógicos (ej. *Entradas, Fondos, Postres*) definiendo **número de alumnos** y **proporción (%)** (calculable automáticamente con el botón `Auto`).
+* **Importar Grupos:** Permite cargar estructuras de grupos directamente desde un archivo Excel.
+* **Modos de Cálculo:**
+  * `Calcular`: Aplica las proporciones del grupo activo en el panel derecho a toda la tabla.
+  * `Calcular vinculados`: Calcula los totales por hoja según los grupos específicos a los que esté vinculada, sumando los resultados.
 
-### Paso 3: Instalación de Dependencias de JavaScript
-Abran la terminal en la raíz del proyecto y ejecuten:
+### 4. Modal de Vinculación (Hoja a Grupo)
+* Permite asociar cada hoja de Excel a uno o varios grupos guardados.
+* **Auto-vincular:** Utiliza un algoritmo de similitud de texto (Levenshtein, ajustable entre 50% y 100%) para emparejar hojas y grupos con nombres similares automáticamente.
 
-```bash
-npm install
-```
+## ⚙️ Ajustes, Exportación y Actualizaciones
 
-*(Esto instalará todas las librerías necesarias del frontend como Vite, Tauri CLI, SheetJS/XLSX, etc., definidas en el `package.json`).*
+* **Ajustes (`General`, `Mapeo de Insumos`, `Exportación`):** Personaliza el tema (claro/oscuro), formato numérico, sinónimos de columnas para adaptar distintos formatos de Excel, equivalencias de unidades y preferencias de reporte.
+* **Exportación (`Excel` / `PDF`):** Exporta únicamente las filas visibles y columnas activas, conservando las ediciones manuales, agrupaciones y colores asignados.
+* **Sistema de Actualizaciones:** Para actualizar la aplicación, abre el menú **Ajustes**, navega hasta el final y pulsa el botón **"Buscar Actualización"**. Si existe una nueva versión disponible, el sistema te preguntará si deseas instalarla y reiniciará la app automáticamente tras aceptarla (si ya tienes la última versión o no hay conexión, mostrará *"La aplicación está actualizada"*).
 
----
+## ❓ Preguntas Frecuentes (FAQ)
 
-## 💻 3. Ejecutar la Aplicación en Modo Desarrollo
-
-Para levantar la ventana de la aplicación de escritorio con recarga en caliente (*hot-reload*), ejecuten:
-
-```bash
-npm run tauri dev
-```
-
-> **Nota:** La primera vez que ejecuten este comando, Rust descargará las librerías (*crates*) e iniciará la compilación del backend nativo. Este proceso inicial puede tardar unos minutos. En ejecuciones posteriores iniciará mucho más rápido.
-
----
-
-## 📂 4. Estructura Rápida del Proyecto
-
-* `src/`: Capa de Presentación (Frontend HTML, CSS, JavaScript). Aquí maquetamos las vistas, las tablas de ingredientes y la barra de acciones.
-* `src-tauri/`: Capa de Negocio y Lectura nativa (Rust). Contiene la configuración del backend de Tauri y la interacción con archivos locales.
-* `src-tauri/tauri.conf.json`: Configuración de ventana, permisos y opciones de empaquetado.
-
----
-
-## ❓ Preguntas Frecuentes / Solución de Problemas
-
-* **¿El programa requiere conexión a internet para funcionar?**
-  No, la aplicación funciona **100% offline** procesando los archivos Excel localmente.
-* **¿Qué hago si falla la compilación de Rust?**
-  Verifiquen que Rust esté actualizado ejecutando `rustup update` en su terminal y confirmen que las herramientas de C++ de Visual Studio estén instaladas correctamente.
-
-¡Cualquier duda la revisamos por el grupo de trabajo! 🚀
+* **¿Se guardan mis datos si cierro la aplicación?**
+  Los grupos, secciones, vinculaciones y ajustes se guardan automáticamente entre sesiones. Las selecciones de hojas deben marcarse nuevamente al abrir.
+* **¿Por qué un ingrediente no cruza con el Diccionario?**
+  Verifica que el diccionario esté cargado y revisa la pestaña *Ajustes > Mapeo de insumos* para añadir sinónimos o ajustar las reglas de reconocimiento.
+* **¿Puedo exportar solo una parte de la tabla?**
+  Sí. Pinta las filas que necesitas, usa **Filtrar por color** en la barra superior y luego exporta a Excel o PDF; solo se incluirán las filas visibles.
+* **¿Cómo actualizo la aplicación?**
+  Ve a **Ajustes** (al final del menú) y haz clic en **Buscar Actualización** para verificar, descargar e instalar la versión más reciente directamente desde la app.
